@@ -82,6 +82,8 @@
             </div>
           </div>
 
+          <LearningExercise :key="knowledge.id" :item-pk="knowledge.id" />
+
           <div class="completion-section">
             <div v-if="isCompleted" class="completion-card completion-card--done">
               <div class="completion-text">
@@ -153,6 +155,7 @@ import { Loading } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getLearningItemDetail, completeLearningProgress, getLearningProgress, enterLearningProgress, addLearningTime } from '@/api/knowledge'
 import ExperimentOverlay from '@/components/ExperimentOverlay.vue'
+import LearningExercise from '@/components/LearningExercise.vue'
 
 const route = useRoute()
 const router = useRouter()

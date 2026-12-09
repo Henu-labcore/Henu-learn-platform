@@ -18,6 +18,7 @@
               <el-dropdown-item v-if="authStore.isAdmin" command="users">用户管理</el-dropdown-item>
               <el-dropdown-item v-if="authStore.isAdmin" command="content">学习内容管理</el-dropdown-item>
               <el-dropdown-item v-if="authStore.isAdmin" command="dashboard">平台学习总览</el-dropdown-item>
+              <el-dropdown-item v-if="authStore.isAdmin" command="exercise-results">练习测评统计</el-dropdown-item>
               <el-dropdown-item v-if="authStore.isAdmin" command="assignments-admin">考核管理</el-dropdown-item>
               <el-dropdown-item v-if="authStore.isAdmin" command="maintenance">项目维护</el-dropdown-item>
               <el-dropdown-item v-if="authStore.isAdmin" command="plan-risks">学习计划风险</el-dropdown-item>
@@ -260,6 +261,10 @@ const handleUserCommand = command => {
   }
   if (command === 'dashboard') {
     router.push('/admin-dashboard').catch(() => {})
+    return
+  }
+  if (command === 'exercise-results') {
+    router.push({ name: 'ExerciseResults' }).catch(() => {})
     return
   }
   if (command === 'assignments-admin') {

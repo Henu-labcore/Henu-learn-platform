@@ -2,6 +2,11 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 const adminRoutes = [
+  {
+    path: 'exercise-results', name: 'ExerciseResults',
+    component: () => import('@/views/ExerciseResults.vue'),
+    meta: { title: '练习测评统计', requiresAuth: true, requiresAdmin: true }
+  },
   // 新增风险看板沿用原管理员路由注册和权限保护。
   {
     path: 'admin-learning-risks', name: 'AdminLearningRisks',
