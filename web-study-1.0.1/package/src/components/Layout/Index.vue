@@ -20,6 +20,7 @@
               <el-dropdown-item v-if="authStore.isAdmin" command="knowledge-points">知识点管理</el-dropdown-item>
               <el-dropdown-item v-if="authStore.isAdmin" divided disabled>数据监控</el-dropdown-item>
               <el-dropdown-item v-if="authStore.isAdmin" command="analytics">学情分析</el-dropdown-item>
+              <el-dropdown-item v-if="authStore.isAdmin" command="exercise-results">练习测评统计</el-dropdown-item>
               <el-dropdown-item v-if="authStore.isAdmin" divided disabled>系统管理</el-dropdown-item>
               <el-dropdown-item v-if="authStore.isAdmin" command="users">用户管理</el-dropdown-item>
               <el-dropdown-item v-if="authStore.isAdmin" command="assignments-admin">考核管理</el-dropdown-item>
@@ -384,6 +385,10 @@ const handleUserCommand = command => {
   }
   if (command === 'content') {
     router.push('/content-library').catch(() => {})
+    return
+  }
+  if (command === 'exercise-results') {
+    router.push({ name: 'ExerciseResults' }).catch(() => {})
     return
   }
   if (command === 'assignments-admin') {
