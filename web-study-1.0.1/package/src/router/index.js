@@ -74,6 +74,12 @@ const adminRoutes = [
     name: 'AdminMaintenance',
     component: () => import('@/views/AdminMaintenance.vue'),
     meta: { title: '项目维护', requiresAuth: true, requiresAdmin: true }
+  },
+  {
+    path: 'exercise-results',
+    name: 'ExerciseResults',
+    component: () => import('@/views/ExerciseResults.vue'),
+    meta: { title: '练习测评统计', requiresAuth: true, requiresAdmin: true }
   }
 ]
 
