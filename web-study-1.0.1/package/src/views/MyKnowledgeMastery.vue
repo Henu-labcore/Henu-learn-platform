@@ -88,6 +88,7 @@
         </div>
 
         <template v-else>
+          <PersonalizedRecommendations :mastery="masteryData" />
           <section class="profile-overview">
             <article class="panel profile-radar-panel">
               <div class="panel-header">
@@ -577,6 +578,7 @@ import MasteryTrendChart from '@/components/mastery/MasteryTrendChart.vue'
 import ProfileRadar from '@/components/profile/ProfileRadar.vue'
 
 import ProfileSuggestion from '@/components/profile/ProfileSuggestion.vue'
+import PersonalizedRecommendations from '@/components/profile/PersonalizedRecommendations.vue'
 
 import ProfileTagList from '@/components/profile/ProfileTagList.vue'
 
