@@ -59,34 +59,36 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { Clock, Compass, Histogram, Loading, Reading, Refresh, Right, Warning } from '@element-plus/icons-vue'
-import { getMyRecommendations } from '@/api/recommendation'
+import { useRecommendationStore } from '@/stores/recommendation'
 
 const props = defineProps({ mastery: { type: Object, required: true } })
-const cards = ref([])
+const store = useRecommendationStore()
+const cards = computed(() => store.items)
 const pending = ref(false)
 const failed = ref(false)
-let generation = 0
 
-async function load() {
-  const current = ++generation
-  pending.value = true
-  failed.value = false
-  cards.value = []
+async function refresh({ silent = false, force = false } = {}) {
+  const quiet = silent || (!force && store.isFresh)
+  if (!quiet) {
+    pending.value = true
+    failed.value = false
+  }
   try {
-    const result = await getMyRecommendations()
-    if (current === generation) cards.value = result
+    await store.load()
+    failed.value = false
   } catch {
-    if (current === generation) failed.value = true
+    if (!quiet) failed.value = true
   } finally {
-    if (current === generation) pending.value = false
+    if (!quiet) pending.value = false
   }
 }
 
+const load = () => refresh({ force: true })
+
 // 父页面每次完成掌握度重算和查询后会替换 mastery 对象。
-watch(() => props.mastery, load, { immediate: true })
-onBeforeUnmount(() => { generation++ })
+watch(() => props.mastery, () => refresh(), { immediate: true })
 </script>
 
 <style scoped>

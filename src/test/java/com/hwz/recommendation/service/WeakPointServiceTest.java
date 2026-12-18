@@ -76,6 +76,52 @@ class WeakPointServiceTest {
     }
 
     @Test
+    void toleratesAlternativeNumericTypesAndMissingOptionalFields() {
+        login(1L, User.Role.USER, User.Status.ACTIVE);
+        Map<String, Object> first = new HashMap<>();
+        first.put("knowledgePointId", 7);
+        first.put("knowledgePointName", "知识点7");
+        first.put("riskLevel", "HIGH");
+        first.put("masteryScore", 40.5d);
+
+        Map<String, Object> second = new HashMap<>();
+        second.put("knowledgePointId", "8");
+        second.put("knowledgePointName", "知识点8");
+        second.put("description", "描述8");
+        second.put("riskLevel", "MEDIUM");
+        second.put("masteryScore", "62.25");
+
+        when(mastery.getStudentMastery(1L)).thenReturn(Collections.singletonMap("data", Arrays.asList(first, second)));
+        List<WeakPoint> points = service.getMyWeakPoints();
+        assertThat(points).extracting(WeakPoint::getKnowledgePointId).containsExactly(7L, 8L);
+        assertThat(points.get(0).getMasteryScore()).isEqualByComparingTo("40.5");
+        assertThat(points.get(1).getMasteryScore()).isEqualByComparingTo("62.25");
+        assertThat(points.get(0).getDescription()).isNull();
+    }
+
+    @Test
+    void skipsMalformedRowsAndHandlesMissingMasteryPayload() {
+        login(1L, User.Role.USER, User.Status.ACTIVE);
+        when(mastery.getStudentMastery(1L)).thenReturn(Collections.singletonMap("data", "not-a-list"));
+        assertThat(service.getMyWeakPoints()).isEmpty();
+        when(mastery.getStudentMastery(1L)).thenReturn(null);
+        assertThat(service.getMyWeakPoints()).isEmpty();
+
+        Map<String, Object> missingId = new HashMap<>();
+        missingId.put("knowledgePointName", "无ID");
+        missingId.put("riskLevel", "HIGH");
+        missingId.put("masteryScore", 30);
+        Map<String, Object> badScore = new HashMap<>();
+        badScore.put("knowledgePointId", 9L);
+        badScore.put("knowledgePointName", "分数异常");
+        badScore.put("riskLevel", "HIGH");
+        badScore.put("masteryScore", "abc");
+        when(mastery.getStudentMastery(1L)).thenReturn(Collections.singletonMap("data",
+                Arrays.asList(missingId, "garbage", badScore, point(3, "HIGH", "55"))));
+        assertThat(service.getMyWeakPoints()).extracting(WeakPoint::getKnowledgePointId).containsExactly(3L);
+    }
+
+    @Test
     void rejectsUnauthenticatedAdminAndInactiveAccountsBeforeQuerying() {
         assertThat(assertThrows(ResponseStatusException.class, service::getMyWeakPoints).getStatus())
                 .isEqualTo(HttpStatus.UNAUTHORIZED);

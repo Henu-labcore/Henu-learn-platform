@@ -26,7 +26,7 @@ public class DynamicBgeClient {
                             @Value("${labcore.bge.dynamic-url:http://127.0.0.1:8002}") String baseUrl) {
         this.endpoint = UriComponentsBuilder.fromHttpUrl(baseUrl).pathSegment("rerank").build().toUri();
         this.http = builder.setConnectTimeout(Duration.ofSeconds(2))
-                .setReadTimeout(Duration.ofSeconds(20)).build();
+                .setReadTimeout(Duration.ofSeconds(60)).build();
     }
 
     public List<CardScore> rank(String query, List<CardDocument> documents) {

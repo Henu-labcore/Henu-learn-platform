@@ -214,6 +214,7 @@ import { useAuthStore } from '@/stores/auth'
 import { ElMessageBox } from 'element-plus'
 import { ArrowDown, Calendar, DocumentChecked, Folder, FolderOpened, Menu, Reading, Star, TrendCharts, UserFilled } from '@element-plus/icons-vue'
 import { useFavoritesStore } from '@/stores/studyStore'
+import { useRecommendationStore } from '@/stores/recommendation'
 import LearningPlanNotifications from '@/components/knowledge/LearningPlanNotifications.vue'
 import { getLearningItems } from '@/api/knowledge'
 import { buildKnowledgeGroups, findGroupKeyOfCategory } from '@/config/knowledgeGroups'
@@ -222,10 +223,15 @@ const router = useRouter()
 const route = useRoute()
 const authStore = useAuthStore()
 const favoritesStore = useFavoritesStore()
+const recommendationStore = useRecommendationStore()
 // 与原账号状态绑定；退出/切换账号时清空本模块缓存，不修改原登录逻辑。
 watch(() => [authStore.isAuthenticated, authStore.user?.userId ?? authStore.user?.id], () => {
   favoritesStore.reset()
-  if (authStore.isAuthenticated) favoritesStore.load().catch(() => {})
+  recommendationStore.reset()
+  if (authStore.isAuthenticated) {
+    favoritesStore.load().catch(() => {})
+    if (!authStore.isAdmin) recommendationStore.load().catch(() => {})
+  }
 }, { immediate: true })
 const categories = ref([])
 const selectedCategory = ref('')

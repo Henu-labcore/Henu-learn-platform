@@ -1,4 +1,5 @@
 import request from './request'
+import { refreshRecommendationsQuietly } from '@/stores/recommendation'
 
 export function getLearningItems(params = {}) {
   return request({
@@ -27,6 +28,9 @@ export function completeLearningProgress(payload) {
     url: '/learning-progress/complete',
     method: 'post',
     data: payload
+  }).then(result => {
+    refreshRecommendationsQuietly()
+    return result
   })
 }
 

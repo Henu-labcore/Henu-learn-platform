@@ -1,0 +1,7 @@
+torch==2.8.0
+transformers==4.55.4
+fastapi>=0.115,<1
+pydantic>=2.9,<3
+uvicorn>=0.30,<1
+sentencepiece==0.2.1
+safetensors>=0.4.3,<1

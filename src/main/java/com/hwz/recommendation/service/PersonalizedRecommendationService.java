@@ -4,6 +4,7 @@ import com.hwz.recommendation.client.BgeRerankerClient.CardScore;
 import com.hwz.recommendation.client.DynamicBgeClient;
 import com.hwz.recommendation.dto.CardDocument;
 import com.hwz.recommendation.service.WeakPointService.WeakPoint;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -21,11 +22,12 @@ import java.util.stream.Collectors;
 public class PersonalizedRecommendationService {
     private final WeakPointService weakPoints;
     private final PublishedCardService cards;
-    private final DynamicBgeClient bge;
+    private final SemanticScoreCache bge;
     private final double minRelevance;
 
+    @Autowired
     public PersonalizedRecommendationService(WeakPointService weakPoints, PublishedCardService cards,
-                                             DynamicBgeClient bge,
+                                             SemanticScoreCache bge,
                                              @Value("${labcore.recommendation.min-relevance:0.5}") double minRelevance) {
         if (!Double.isFinite(minRelevance) || minRelevance < 0 || minRelevance > 1) {
             throw new IllegalArgumentException("最低语义相关度应在 0 到 1 之间");
@@ -34,6 +36,13 @@ public class PersonalizedRecommendationService {
         this.cards = cards;
         this.bge = bge;
         this.minRelevance = minRelevance;
+    }
+
+    PersonalizedRecommendationService(WeakPointService weakPoints, PublishedCardService cards,
+                                      DynamicBgeClient bge, double minRelevance) {
+        this(weakPoints, cards,
+                new SemanticScoreCache(bge, 0, 1, "bge-reranker-v2-m3", System::currentTimeMillis),
+                minRelevance);
     }
 
     public List<Recommendation> recommendForCurrentStudent() {
@@ -53,7 +62,11 @@ public class PersonalizedRecommendationService {
             if (gap <= 0) {
                 continue;
             }
-            for (CardScore match : bge.rank(queryFor(point), documents)) {
+            String query = queryFor(point.getKnowledgePointName(), point.getDescription());
+            if (query == null) {
+                continue;
+            }
+            for (CardScore match : bge.rank(query, documents)) {
                 double relevance = match.getScore();
                 if (relevance < minRelevance) {
                     continue;
@@ -75,10 +88,13 @@ public class PersonalizedRecommendationService {
                 .collect(Collectors.toList());
     }
 
-    private String queryFor(WeakPoint point) {
-        String text = point.getKnowledgePointName().trim();
-        if (StringUtils.hasText(point.getDescription())) {
-            text += "。" + point.getDescription().trim();
+    static String queryFor(String name, String description) {
+        if (!StringUtils.hasText(name)) {
+            return null;
+        }
+        String text = name.trim();
+        if (StringUtils.hasText(description)) {
+            text += "。" + description.trim();
         }
         return text.codePointCount(0, text.length()) <= 240
                 ? text : text.substring(0, text.offsetByCodePoints(0, 240));
