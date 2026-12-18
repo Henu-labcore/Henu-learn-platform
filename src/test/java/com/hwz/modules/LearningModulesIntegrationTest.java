@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestPropertySource(properties={
     "spring.datasource.url=jdbc:mysql://127.0.0.1:3306/${LABCORE_MODULE_TEST_DB}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true",
     "labcore.learning-plan.notifications-enabled=false",
+    "labcore.recommendation.warmup-enabled=false",
     // 仅测试上下文使用；不改生产鉴权配置，不在测试输出中打印令牌。
     "labcore.auth.access-token-secret=learning-modules-integration-test-only"
 })

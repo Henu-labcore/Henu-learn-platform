@@ -1,4 +1,5 @@
 import request from './request'
+import { refreshRecommendationsQuietly } from '@/stores/recommendation'
 
 export function getAssignments(params = {}) {
   return request({ url: '/assignments', method: 'get', params })
@@ -39,6 +40,10 @@ export function saveSubmissionAnswer(id, answerText) {
 
 export function submitAssignment(id, answerText = '') {
   return request({ url: `/assignments/${id}/submit`, method: 'post', data: { answerText } })
+    .then(result => {
+      refreshRecommendationsQuietly()
+      return result
+    })
 }
 
 export function getAdminAssignments(params = {}) {
